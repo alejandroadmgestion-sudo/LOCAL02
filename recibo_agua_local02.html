@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reporte de Consumo de Agua — Local 02</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold:       #C9973A;
+      --gold-light: #E8B84B;
+      --dark:       #0E0E0E;
+      --card:       #161616;
+      --surface:    #1E1E1E;
+      --border:     #2A2A2A;
+      --text:       #E8E8E8;
+      --muted:      #888;
+      --red:        #E04040;
+      --green:      #3DBE7A;
+    }
+
+    body {
+      background: var(--dark);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 20px 60px;
+    }
+
+    .receipt {
+      width: 100%;
+      max-width: 760px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,.7), 0 0 0 1px rgba(201,151,58,.12);
+      animation: rise .6s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: linear-gradient(135deg, #111 0%, #1a1a1a 100%);
+      padding: 36px 40px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 2px solid var(--gold);
+      position: relative;
+      overflow: hidden;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at top right, rgba(201,151,58,.12) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .logo-block { display: flex; align-items: center; gap: 16px; }
+    .logo-icon {
+      width: 56px; height: 56px;
+      background: var(--gold);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 20px; font-weight: 700;
+      color: #111;
+      letter-spacing: -1px;
+      flex-shrink: 0;
+    }
+    .logo-text { line-height: 1; }
+    .logo-text .brand { font-family: 'Rajdhani', sans-serif; font-size: 26px; font-weight: 700; color: var(--gold-light); letter-spacing: 2px; }
+    .logo-text .sub   { font-size: 11px; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; margin-top: 3px; }
+
+    .header-title { text-align: right; }
+    .header-title h1 { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--gold-light); letter-spacing: 1px; line-height: 1.1; }
+    .header-title p  { font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+
+    /* ── ADDRESS BAR ── */
+    .address-bar {
+      background: var(--surface);
+      padding: 10px 40px;
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: .5px;
+      display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .address-bar svg { color: var(--gold); flex-shrink: 0; }
+
+    /* ── BODY ── */
+    .body { padding: 32px 40px; display: flex; flex-direction: column; gap: 28px; }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 3px; text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, rgba(201,151,58,.4), transparent);
+    }
+
+    /* ── GRID ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+
+    /* ── DATA CARD ── */
+    .data-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      transition: border-color .2s;
+    }
+    .data-card:hover { border-color: rgba(201,151,58,.3); }
+    .data-card .label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .data-card .value { font-size: 16px; font-weight: 500; color: var(--text); }
+    .data-card .value.mono { font-family: 'Rajdhani', sans-serif; font-size: 19px; font-weight: 700; }
+
+    /* STATUS BADGE */
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 20px;
+      font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    }
+    .badge.pending { background: rgba(224,64,64,.15); color: var(--red); border: 1px solid rgba(224,64,64,.3); }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%,100%{ opacity:1 } 50%{ opacity:.3 } }
+
+    /* ── CONSUMPTION TABLE ── */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: rgba(201,151,58,.08); border-bottom: 1px solid var(--border); }
+    thead th {
+      padding: 13px 16px;
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--gold); font-weight: 600; text-align: left;
+    }
+    tbody td {
+      padding: 18px 16px;
+      font-size: 14px; color: var(--text);
+    }
+    .highlight-cell {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 22px; font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    /* ── CALC BLOCK ── */
+    .calc-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .calc-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .calc-row:last-child { border-bottom: none; }
+    .calc-row .key { color: var(--muted); }
+    .calc-row .val { font-weight: 500; }
+    .calc-total {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 22px 22px;
+      background: linear-gradient(135deg, rgba(201,151,58,.12), rgba(201,151,58,.04));
+      border-top: 1px solid rgba(201,151,58,.3);
+    }
+    .calc-total .key { font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); }
+    .calc-total .val { font-family: 'Rajdhani', sans-serif; font-size: 32px; font-weight: 700; color: var(--gold-light); }
+
+    /* ── BANK BLOCK ── */
+    .bank-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .bank-row { display: flex; flex-direction: column; gap: 4px; }
+    .bank-row .b-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+    .bank-row .b-value { font-size: 14px; font-weight: 500; color: var(--text); }
+    .bank-row .clabe {
+      font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700;
+      color: var(--gold-light); letter-spacing: 2px;
+    }
+    .divider { height: 1px; background: var(--border); }
+
+    /* ── NOTICE ── */
+    .notice {
+      background: rgba(201,151,58,.06);
+      border: 1px solid rgba(201,151,58,.2);
+      border-left: 3px solid var(--gold);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 12px; color: var(--muted); line-height: 1.6;
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      background: #111;
+      border-top: 1px solid var(--border);
+      padding: 16px 40px;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .footer p { font-size: 11px; color: #555; }
+    .footer .admin { color: var(--muted); font-style: italic; }
+
+    @media (max-width: 600px) {
+      .header { flex-direction: column; text-align: center; }
+      .header-title { text-align: center; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+      .body { padding: 24px 20px; }
+      .address-bar { padding: 10px 20px; }
+      .footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="receipt">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-block">
+      <div class="logo-icon">AR<span style="color:#111">K</span>A</div>
+      <div class="logo-text">
+        <div class="brand">ARKA CENTER</div>
+        <div class="sub">Administración General</div>
+      </div>
+    </div>
+    <div class="header-title">
+      <h1>REPORTE DE CONSUMO<br>DE AGUA POTABLE</h1>
+      <p>Local 02 · Mayo 2026</p>
+    </div>
+  </div>
+
+  <!-- ADDRESS -->
+  <div class="address-bar">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    SM 518 M 3 L 11 AV. 135 CP 77536 — Cancún, Q. Roo &nbsp;|&nbsp; 998-259-5421 &nbsp;|&nbsp; arkacenter24@gmail.com
+  </div>
+
+  <div class="body">
+
+    <!-- DATOS DEL RECIBO -->
+    <div>
+      <div class="section-label">Datos del Recibo</div>
+      <div class="grid-3">
+        <div class="data-card">
+          <div class="label">Fecha de Emisión</div>
+          <div class="value">19/05/2026</div>
+        </div>
+        <div class="data-card">
+          <div class="label">Periodo</div>
+          <div class="value">Mayo 2026</div>
+        </div>
+        <div class="data-card">
+          <div class="label">Estatus</div>
+          <div class="value" style="margin-top:2px">
+            <span class="badge pending"><span class="badge-dot"></span>Pendiente</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARRENDATARIO -->
+    <div>
+      <div class="section-label">Datos del Arrendatario</div>
+      <div class="grid-4">
+        <div class="data-card" style="grid-column: span 2">
+          <div class="label">Propietario</div>
+          <div class="value" style="font-size:18px; font-weight:600">Daniel Obed Chi Bautista</div>
+        </div>
+        <div class="data-card">
+          <div class="label">Inquilino / Local</div>
+          <div class="value mono">02</div>
+        </div>
+        <div class="data-card">
+          <div class="label">Giro</div>
+          <div class="value">Motos</div>
+        </div>
+        <div class="data-card" style="grid-column: span 2">
+          <div class="label">Teléfono</div>
+          <div class="value mono" style="font-size:17px">998 168 6826</div>
+        </div>
+        <div class="data-card" style="grid-column: span 2">
+          <div class="label">Adeudo Anterior</div>
+          <div class="value" style="color: var(--green)">$0.00 — Sin adeudo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONSUMO -->
+    <div>
+      <div class="section-label">Detalle de Consumo del Periodo</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Periodo</th>
+              <th>Lect. Anterior (m³)</th>
+              <th>Lect. Actual (m³)</th>
+              <th>Consumo (m³)</th>
+              <th>Subtotal</th>
+              <th>IVA 16%</th>
+              <th>Total Periodo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>MAYO</strong></td>
+              <td>13.00</td>
+              <td>14.00</td>
+              <td><span class="highlight-cell">1.00</span></td>
+              <td>$244.82</td>
+              <td>$45.44</td>
+              <td><strong>$284.00</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CÁLCULO -->
+    <div>
+      <div class="section-label">Cálculo de Cobro</div>
+      <div class="calc-block">
+        <div class="calc-row">
+          <span class="key">Adeudo anterior</span>
+          <span class="val" style="color: var(--green)">$0.00</span>
+        </div>
+        <div class="calc-row">
+          <span class="key">Total periodo</span>
+          <span class="val">$284.00</span>
+        </div>
+        <div class="calc-total">
+          <span class="key">TOTAL A PAGAR</span>
+          <span class="val">$284.00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BANCO -->
+    <div>
+      <div class="section-label">Datos Bancarios para Pago</div>
+      <div class="bank-block">
+        <div class="bank-row">
+          <span class="b-label">Banco / Titular</span>
+          <span class="b-value" style="font-weight:600">BBVA — Silvia Valencia Salgado</span>
+        </div>
+        <div class="divider"></div>
+        <div class="grid-2">
+          <div class="bank-row">
+            <span class="b-label">No. Cuenta</span>
+            <span class="clabe">0488597146</span>
+          </div>
+          <div class="bank-row">
+            <span class="b-label">CLABE Interbancaria</span>
+            <span class="clabe">012691004885971469</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AVISO -->
+    <div class="notice">
+      ⚠️ &nbsp;El pago deberá realizarse a más tardar en la fecha indicada. En caso de mora se aplicará el recargo correspondiente. Conserve este recibo como comprobante oficial.
+    </div>
+
+  </div><!-- /body -->
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <p class="admin">Administración General — Arka Center &nbsp;|&nbsp; Realizado por: Adlen Ucan / Lic. Jesús Sánchez</p>
+    <p>Local 02 · Mayo 2026</p>
+  </div>
+
+</div>
+
+</body>
+</html>
